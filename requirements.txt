@@ -1,0 +1,9 @@
+colorlog==6.10.1
+homeassistant==2025.2.4
+pip>=21.3.1
+ruff==0.14.10
+habluetooth>=3.42.0
+sensor-state-data>=2.2.0
+bluetooth-sensor-state-data>=1.8.0
+bluetooth-data-tools>=1.28.0
+bleak-retry-connector>=1.20.0
