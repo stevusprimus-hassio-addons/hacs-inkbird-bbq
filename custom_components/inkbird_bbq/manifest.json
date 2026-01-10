@@ -1,7 +1,6 @@
 {
   "domain": "inkbird_bbq",
-  "name": "INKBIRD BBQ",
-  "version": "0.0.1",
+  "name": "INKBIRD BBQ",  
   "bluetooth": [
     {
       "connectable": true,
@@ -38,8 +37,8 @@
     "bluetooth_adapters"
   ],
   "documentation": "https://github.com/stevusprimus-hassio-addons/hacs-inkbird-bbq",
-  "issue_tracker": "https://github.com/stevusprimus-hassio-addons/hacs-inkbird-bbq/issues",
   "integration_type": "device",
   "iot_class": "local_push",
-  "requirements": []
+  "issue_tracker": "https://github.com/stevusprimus-hassio-addons/hacs-inkbird-bbq/issues",
+  "version": "0.0.1"
 }
