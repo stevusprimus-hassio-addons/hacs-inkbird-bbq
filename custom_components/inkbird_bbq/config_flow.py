@@ -44,9 +44,11 @@ class INKBIRDBBQConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Confirm discovery."""
-        assert self._discovered_device is not None
+        if self._discovered_device is None:
+            return self.async_abort(reason="not_supported")
         device = self._discovered_device
-        assert self._discovery_info is not None
+        if self._discovery_info is None:
+            return self.async_abort(reason="not_supported")
         discovery_info = self._discovery_info
         title = device.title or device.get_device_name() or discovery_info.name
         if user_input is not None:
@@ -76,7 +78,9 @@ class INKBIRDBBQConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         current_addresses = self._async_current_ids(include_ignore=False)
-        for discovery_info in async_discovered_service_info(self.hass, False):
+        for discovery_info in async_discovered_service_info(
+            self.hass, connectable=False
+        ):
             address = discovery_info.address
             if address in current_addresses or address in self._discovered_devices:
                 continue

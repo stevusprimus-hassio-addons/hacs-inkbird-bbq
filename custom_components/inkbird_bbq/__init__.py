@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -20,7 +20,8 @@ PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 async def async_setup_entry(hass: HomeAssistant, entry: INKBIRDBBQConfigEntry) -> bool:
     """Set up INKBIRD BLE device from a config entry."""
-    assert entry.unique_id is not None
+    if entry.unique_id is None:
+        return False
     device_type: str | None = entry.data.get(CONF_DEVICE_TYPE)
     device_data: dict[str, Any] | None = entry.data.get(CONF_DEVICE_DATA)
     coordinator = INKBIRDBBQActiveBluetoothProcessorCoordinator(

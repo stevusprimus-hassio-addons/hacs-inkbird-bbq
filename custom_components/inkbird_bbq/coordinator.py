@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
 import logging
-from typing import Any
-
-from .parser import INKBIRDBBQBluetoothDeviceData
-from sensor_state_data import SensorUpdate
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.bluetooth import (
     BluetoothScanningMode,
@@ -19,12 +16,16 @@ from homeassistant.components.bluetooth import (
 from homeassistant.components.bluetooth.active_update_processor import (
     ActiveBluetoothProcessorCoordinator,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.event import async_track_time_interval
+from sensor_state_data import SensorUpdate
 
 from .const import CONF_DEVICE_DATA, CONF_DEVICE_TYPE, DOMAIN
+from .parser import INKBIRDBBQBluetoothDeviceData
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -50,7 +51,11 @@ class INKBIRDBBQActiveBluetoothProcessorCoordinator(
         self._device_type = device_type
         self._device_data = device_data
         address = entry.unique_id
-        assert address is not None
+        if address is None:
+            raise ConfigEntryNotReady(
+                translation_domain=DOMAIN,
+                translation_key="missing_unique_id",
+            )
         super().__init__(
             hass=hass,
             logger=_LOGGER,

@@ -16,7 +16,7 @@ import struct
 from dataclasses import dataclass
 from enum import Enum, StrEnum, auto
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from bleak.exc import BleakCharacteristicNotFoundError, BleakError
@@ -26,12 +26,13 @@ from bluetooth_data_tools import (
     short_address,
 )
 from bluetooth_sensor_state_data import BluetoothData
-from sensor_state_data import SensorLibrary, Units, SensorUpdate
+from sensor_state_data import SensorLibrary, SensorUpdate
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
 
-    from bleak import BleakGATTCharacteristic, BLEDevice
+    from bleak.backends.characteristic import BleakGATTCharacteristic
+    from bleak.backends.device import BLEDevice
     from habluetooth import BluetoothServiceInfoBleak
 
 
@@ -39,6 +40,8 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class Model(StrEnum):
+    """Supported INKBIRD models."""
+
     IBBQ_1 = "iBBQ-1"
     IBBQ_2 = "iBBQ-2"
     IBBQ_4 = "iBBQ-4"
@@ -46,6 +49,8 @@ class Model(StrEnum):
 
 
 class ModelType(Enum):
+    """Model Types."""
+
     BBQ = auto()
 
 
@@ -180,7 +185,8 @@ async def async_connect_action(
             raise
         finally:
             await client.disconnect()
-    raise AssertionError("unreachable")  # pragma: no cover
+    msg = "unreachable"
+    raise AssertionError(msg)
 
 
 @lru_cache
@@ -267,8 +273,11 @@ class INKBIRDBBQBluetoothDeviceData(BluetoothData):
             await asyncio.sleep(5)
 
     async def _async_notify_action(self, client: BleakClientWithServiceCache) -> None:
-        assert self._device_type is not None
+        if self._device_type is None:
+            return
         dev_info = MODEL_INFO[self._device_type]
+        if dev_info.service_uuid is None:
+            return
         loop = asyncio.get_running_loop()
         disconnect_future = loop.create_future()
 
@@ -302,7 +311,9 @@ class INKBIRDBBQBluetoothDeviceData(BluetoothData):
                     ]
                 ),
             )
-        except Exception as err:  # pragma: no cover - best effort
+        except (
+            BleakCharacteristicNotFoundError
+        ) as err:  # pragma: no cover - best effort
             _LOGGER.debug("iBBQ-6 write to FFF2 failed: %s", err)
         await asyncio.sleep(0.1)
         try:
@@ -311,23 +322,29 @@ class INKBIRDBBQBluetoothDeviceData(BluetoothData):
                 FOURTH_BYTE_CONTROL_CHARACTERISTIC_UUID,
                 bytes([0x0B, 0x01, 0x00, 0x00, 0x00, 0x00]),
             )
-        except Exception as err:  # pragma: no cover - best effort
+        except (
+            BleakCharacteristicNotFoundError
+        ) as err:  # pragma: no cover - best effort
             _LOGGER.debug("iBBQ-6 write to FFF5 failed: %s", err)
         # Start notify for any notify-capable characteristics in the service
         try:
             svc = client.services.get_service(dev_info.service_uuid)
+            if svc is None:
+                return
             for char in svc.characteristics:
                 if "notify" in (char.properties or []):
                     await client.start_notify(char.uuid, self._notify_callback)
-        except Exception as err:  # pragma: no cover - best effort
-            _LOGGER.debug("iBBQ-6 starting notify failed: %s", err)
+        except (
+            BleakCharacteristicNotFoundError
+        ) as err:  # pragma: no cover - best effort
+            _LOGGER.debug("iBBQ starting notify failed: %s", err)
 
         await disconnect_future  # wait for disconnect
 
     def _notify_callback(
         self, sender: BleakGATTCharacteristic, data: bytearray
     ) -> None:
-        """Callback for notifications."""
+        """Handle notifications from the device."""
         _LOGGER.debug("Received notification from %s: %s", sender, data)
         if not self._running:
             return
