@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
 
 from .const import CONF_DEVICE_DATA, CONF_DEVICE_TYPE
 from .coordinator import INKBIRDBBQActiveBluetoothProcessorCoordinator
+
+if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
 
 type INKBIRDBBQConfigEntry = ConfigEntry[INKBIRDBBQActiveBluetoothProcessorCoordinator]
 

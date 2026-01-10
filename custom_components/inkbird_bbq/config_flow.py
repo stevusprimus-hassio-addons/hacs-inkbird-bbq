@@ -4,9 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .parser import INKBIRDBBQBluetoothDeviceData as DeviceData
 import voluptuous as vol
-
 from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
     async_discovered_service_info,
@@ -15,6 +13,7 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_ADDRESS
 
 from .const import CONF_DEVICE_TYPE, DOMAIN
+from .parser import INKBIRDBBQBluetoothDeviceData as DeviceData
 
 
 class INKBIRDBBQConfigFlow(ConfigFlow, domain=DOMAIN):
